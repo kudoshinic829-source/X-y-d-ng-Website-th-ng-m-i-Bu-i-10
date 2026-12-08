@@ -1,0 +1,9 @@
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!/public/uploads/products/.gitkeep
+/public/uploads/products/*
+!/public/uploads/products/thumbs/
+/public/uploads/products/thumbs/*
+!/public/uploads/products/thumbs/.gitkeep
