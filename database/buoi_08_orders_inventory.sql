@@ -1,0 +1,40 @@
+USE smart_home_db;
+
+ALTER TABLE users
+ ADD COLUMN phone VARCHAR(20) DEFAULT '' AFTER name,
+ ADD COLUMN address VARCHAR(255) DEFAULT '' AFTER phone;
+
+ALTER TABLE products
+ ADD COLUMN sold_count INT NOT NULL DEFAULT 0 AFTER stock;
+
+CREATE TABLE IF NOT EXISTS orders (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ code VARCHAR(20) NOT NULL UNIQUE,
+ user_id INT NOT NULL,
+ receiver_name VARCHAR(150) NOT NULL,
+ phone VARCHAR(20) NOT NULL,
+ address VARCHAR(255) NOT NULL,
+ shipping_method ENUM('standard','express') NOT NULL DEFAULT 'standard',
+ shipping_fee DECIMAL(12,2) NOT NULL DEFAULT 0,
+ subtotal DECIMAL(12,2) NOT NULL,
+ discount DECIMAL(12,2) NOT NULL DEFAULT 0,
+ total DECIMAL(12,2) NOT NULL,
+ coupon_id INT NULL,
+ payment_method VARCHAR(20) NOT NULL DEFAULT 'cod',
+ status ENUM('PENDING','CONFIRMED','SHIPPING','DELIVERED','CANCELLED') NOT NULL DEFAULT 'PENDING',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id),
+ FOREIGN KEY(coupon_id) REFERENCES coupons(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS order_items (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ order_id INT NOT NULL,
+ product_id INT NOT NULL,
+ product_name VARCHAR(255) NOT NULL,
+ price DECIMAL(12,2) NOT NULL,
+ quantity INT NOT NULL,
+ line_total DECIMAL(12,2) NOT NULL,
+ FOREIGN KEY(order_id) REFERENCES orders(id),
+ FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
